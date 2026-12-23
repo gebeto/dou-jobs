@@ -7,19 +7,23 @@ Lets anyone who installs `@dou-jobs/parser` get DOU vacancies as JSON from the t
 ## Requirements
 
 ### Requirement: Command
-The package SHALL install an executable named `dou-jobs` that runs on the Node.js versions the package supports. It SHALL be runnable as `dou-jobs` after a global install, and without installing through `npx @dou-jobs/parser` or `npx -p @dou-jobs/parser dou-jobs`.
+The `dou-jobs` package SHALL install an executable named `dou-jobs` that runs on the Node.js versions the package supports. It SHALL be runnable as `dou-jobs` after a global install, and without installing through `npx dou-jobs`. The `@dou-jobs/parser` package SHALL NOT install this executable.
 
 #### Scenario: Run through npx
-- **WHEN** the user runs `npx @dou-jobs/parser --version`
-- **THEN** the installed package version is printed and the exit status is 0
+- **WHEN** the user runs `npx dou-jobs --version`
+- **THEN** the installed `dou-jobs` package version is printed and the exit status is 0
 
 #### Scenario: Run through npx with the command name
-- **WHEN** the user runs `npx -p @dou-jobs/parser dou-jobs --version`
-- **THEN** the installed package version is printed and the exit status is 0
+- **WHEN** the user runs `npx -p dou-jobs dou-jobs --version`
+- **THEN** the installed `dou-jobs` package version is printed and the exit status is 0
 
 #### Scenario: Global install
-- **WHEN** the user runs `npm install -g @dou-jobs/parser` and then `dou-jobs --version`
-- **THEN** the installed package version is printed and the exit status is 0
+- **WHEN** the user runs `npm install -g dou-jobs` and then `dou-jobs --version`
+- **THEN** the installed `dou-jobs` package version is printed and the exit status is 0
+
+#### Scenario: Parser package installs no command
+- **WHEN** the user runs `npm install -g @dou-jobs/parser`
+- **THEN** no `dou-jobs` executable is installed by that package
 
 ### Requirement: List command
 `dou-jobs list <listing-url>` SHALL scrape every vacancy of that listing (as defined by `job-scraping`) and print the vacancies as a pretty-printed JSON array (2-space indent) on stdout, followed by a newline.

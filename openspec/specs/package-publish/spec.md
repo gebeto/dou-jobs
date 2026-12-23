@@ -7,7 +7,7 @@ Releases the parser to npm as the public `@dou-jobs/parser` package from CI, so 
 ## Requirements
 
 ### Requirement: Public package contents
-The parser SHALL be published as the scoped public package `@dou-jobs/parser`, with public access. It SHALL be an ES module package exposing `parseList` and `parseJob` from its main entry, with TypeScript type definitions for both and for the job records, and the `dou-jobs` executable. The tarball SHALL contain only the runtime source, CLI, type definitions, README and LICENSE.
+The parser SHALL be published as the scoped public package `@dou-jobs/parser`, with public access. It SHALL be an ES module package exposing `parseList` and `parseJob` from its main entry, with TypeScript type definitions for both and for the job records. It SHALL NOT declare any executable. The tarball SHALL contain only the runtime source, type definitions, README and LICENSE.
 
 #### Scenario: Import from an ES module
 - **WHEN** a project runs `import { parseList, parseJob } from "@dou-jobs/parser"`
@@ -15,7 +15,11 @@ The parser SHALL be published as the scoped public package `@dou-jobs/parser`, w
 
 #### Scenario: Tarball contents
 - **WHEN** `npm pack --dry-run -w packages/parser` is run
-- **THEN** the listed files include no tests, test fixtures or web package files
+- **THEN** the listed files include no tests, test fixtures, CLI files or web package files
+
+#### Scenario: No executable
+- **WHEN** the parser's `package.json` is inspected
+- **THEN** it has no `bin` field
 
 #### Scenario: Public scoped package
 - **WHEN** a release run publishes a version

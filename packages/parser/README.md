@@ -1,6 +1,6 @@
 # @dou-jobs/parser
 
-Parse [DOU](https://jobs.dou.ua/) vacancy listings and vacancy pages into plain JSON, from the terminal or from Node.js.
+Parse [DOU](https://jobs.dou.ua/) vacancy listings and vacancy pages into plain JSON from Node.js.
 
 - Scrapes **every** vacancy of a listing, not just the first page: the [DefTech board](https://deftech.dou.ua/jobs/) or any [jobs.dou.ua search](https://jobs.dou.ua/vacancies/)
 - Reads a single vacancy page, with its full text as Markdown
@@ -11,31 +11,10 @@ Requires Node.js 22 or newer.
 ## Install
 
 ```bash
-npm install @dou-jobs/parser        # as a library
-npm install -g @dou-jobs/parser     # as a command: gives you `dou-jobs`
-npx @dou-jobs/parser --help         # or run it without installing
+npm install @dou-jobs/parser
 ```
 
-The package and the command have different names: the package is `@dou-jobs/parser`, the command it installs is `dou-jobs`. So `npx dou-jobs` does not work, because npx would look for a package called `dou-jobs`. Use `npx @dou-jobs/parser ...`, or the explicit form `npx -p @dou-jobs/parser dou-jobs ...`.
-
-## CLI
-
-```bash
-# every vacancy on the DefTech board
-dou-jobs list https://deftech.dou.ua/jobs/ > jobs.json
-
-# a jobs.dou.ua search (quote the URL in your shell)
-dou-jobs list "https://jobs.dou.ua/vacancies/?search=react&descr=1" | jq length
-
-# one vacancy, with its full description
-dou-jobs job https://deftech.dou.ua/jobs/companies/wild-hornets-company/vacancies/381824/
-```
-
-- The result is printed to **stdout** as pretty-printed JSON, so you can redirect it or pipe it into `jq`.
-- Progress (`loaded 40 / 1475`) and errors go to **stderr**. Use `-q` / `--quiet` to hide the progress.
-- `-h` / `--help` prints usage, `-v` / `--version` prints the version.
-
-Exit codes: `0` success, `1` parsing failed (unsupported URL, HTTP error, page changed), `2` wrong usage.
+For the command line, use the [`dou-jobs`](https://www.npmjs.com/package/dou-jobs) package (`npx dou-jobs --help`), which is built on this library.
 
 ## API
 
@@ -86,7 +65,7 @@ Both functions reject with an `Error` whose message says what went wrong:
 
 ## Output
 
-### `Job` (from `list`)
+### `Job` (from `parseList`)
 
 | Field         | Description                                          |
 | ------------- | ---------------------------------------------------- |
@@ -97,7 +76,7 @@ Both functions reject with an `Error` whose message says what went wrong:
 | `company`     | Hiring company                                       |
 | `date`        | Publication date as shown on DOU, e.g. `20 жовтня`   |
 
-### `JobDetail` (from `job`)
+### `JobDetail` (from `parseJob`)
 
 | Field         | Description                                                    |
 | ------------- | -------------------------------------------------------------- |

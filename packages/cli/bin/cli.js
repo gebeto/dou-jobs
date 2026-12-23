@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 import { readFileSync } from "node:fs";
-import { parseList, parseJob } from "../src/index.js";
+import { parseList, parseJob } from "@dou-jobs/parser";
 
 const USAGE = `Usage:
   dou-jobs list <listing-url>     Print every vacancy of a DOU listing as a JSON array
