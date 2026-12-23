@@ -1,10 +1,10 @@
-# Spec Delta
+# parser-cli Specification
 
 ## Purpose
 
 Lets anyone who installs `dou-parser` get DOU vacancies as JSON from the terminal, either a whole listing or one vacancy, so the output can be saved or piped into other tools.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Command
 The package SHALL install an executable named `dou-parser` that runs on the Node.js versions the package supports, both when installed globally and through `npx dou-parser`.

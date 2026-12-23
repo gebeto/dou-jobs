@@ -1,10 +1,10 @@
-# Spec Delta
+# package-publish Specification
 
 ## Purpose
 
 Releases the parser to npm as the public `dou-parser` package from CI, so each published version is traceable to a tagged commit and needs no long-lived npm token.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Public package contents
 The parser SHALL be published as the unscoped public package `dou-parser`. It SHALL be an ES module package exposing `parseList` and `parseJob` from its main entry, with TypeScript type definitions for both and for the job records, and the `dou-parser` executable. The tarball SHALL contain only the runtime source, CLI, type definitions, README and LICENSE.

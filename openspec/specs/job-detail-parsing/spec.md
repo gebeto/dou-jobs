@@ -1,10 +1,10 @@
-# Spec Delta
+# job-detail-parsing Specification
 
 ## Purpose
 
 Reads one DOU vacancy page into a structured job detail record, with the full vacancy text as Markdown, for anyone who needs more than the short listing summary.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Supported vacancy URLs
 The parser SHALL accept vacancy URLs of the form `https://<host>/.../companies/<company>/vacancies/<id>/` where host is `jobs.dou.ua` or `deftech.dou.ua`, with or without a query string or trailing slash. Any other URL SHALL be rejected with an error saying it is not a supported DOU vacancy URL, without making a request.
