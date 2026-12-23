@@ -1,6 +1,6 @@
 {
   "name": "dou-jobs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Command-line tool that prints DOU (jobs.dou.ua, deftech.dou.ua) vacancy listings and vacancy pages as JSON",
   "license": "MIT",
   "author": "gebeto",
