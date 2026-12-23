@@ -1,0 +1,28 @@
+name: Publish parser to npm
+
+on:
+  push:
+    tags: ["parser-v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # Trusted publishing needs npm >= 11.5.1, which ships with Node 24.
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - name: Check that the tag matches the package version
+        run: |
+          tag="${GITHUB_REF_NAME#parser-v}"; pkg="$(node -p 'require("./packages/parser/package.json").version')"; if [ "$tag" != "$pkg" ]; then echo "::error::tag $GITHUB_REF_NAME does not match dou-parser version $pkg"; exit 1; fi
+      - run: npm test -w dou-parser
+      # Authenticates through GitHub OIDC (trusted publishing) and attaches provenance; no token.
+      - run: npm publish -w dou-parser --access public

@@ -1,0 +1,49 @@
+{
+  "name": "@dou-jobs/parser",
+  "version": "0.1.0",
+  "description": "Parse DOU (jobs.dou.ua, deftech.dou.ua) vacancy listings and vacancy pages into JSON",
+  "license": "MIT",
+  "author": "gebeto",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gebeto/dou-parser.git",
+    "directory": "packages/parser"
+  },
+  "homepage": "https://github.com/gebeto/dou-parser/tree/main/packages/parser#readme",
+  "bugs": "https://github.com/gebeto/dou-parser/issues",
+  "keywords": [
+    "dou",
+    "jobs",
+    "vacancies",
+    "scraper",
+    "parser",
+    "cli"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./index.d.ts",
+  "bin": {
+    "dou-jobs": "bin/cli.js"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "index.d.ts"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "turndown": "^7.2.0"
+  }
+}

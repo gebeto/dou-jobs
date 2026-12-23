@@ -1,8 +1,9 @@
-const fs = require("fs");
-const path = require("path");
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.join(__dirname, "..");
-const TAGS_FILE = path.join(ROOT, "cv_tags.json");
+const ROOT = path.join(import.meta.dirname, "..");
+export const TAGS_FILE = path.join(ROOT, "cv_tags.json");
 const JOBS_FILE = path.join(ROOT, "jobs.json");
 
 const normalize = (s) =>
@@ -15,7 +16,7 @@ const normalize = (s) =>
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Returns [{ tag, re }] with duplicates (after normalization) removed.
-function loadTags(file = TAGS_FILE) {
+export function loadTags(file = TAGS_FILE) {
   const raw = JSON.parse(fs.readFileSync(file, "utf8"));
   const tags = [...new Set(raw.map(normalize).filter(Boolean))];
   return tags.map((tag) => ({
@@ -25,13 +26,13 @@ function loadTags(file = TAGS_FILE) {
   }));
 }
 
-function matchTags(text, tags) {
+export function matchTags(text, tags) {
   const hay = normalize(text);
   if (!hay) return [];
   return tags.filter(({ re }) => re.test(hay)).map(({ tag }) => tag);
 }
 
-function rankJobs(jobs, tags) {
+export function rankJobs(jobs, tags) {
   return jobs
     .map((job) => {
       const titleTags = matchTags(job.title, tags).sort();
@@ -45,9 +46,8 @@ function rankJobs(jobs, tags) {
     .sort((a, b) => b.score - a.score);
 }
 
-module.exports = { loadTags, matchTags, rankJobs, TAGS_FILE };
-
-if (require.main === module) {
+// Run as a script (npm run rank), not when imported by build.js.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const jobs = JSON.parse(fs.readFileSync(JOBS_FILE, "utf8"));
   const ranked = rankJobs(jobs, loadTags());
   const limit = Number(process.argv[2]) || 20;

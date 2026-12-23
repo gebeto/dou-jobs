@@ -8,6 +8,13 @@ A fast, searchable list of every vacancy on the [DOU DefTech job board](https://
 
 👉 **Live site:** https://gebeto.github.io/dou-parser/
 
+The scraper is also published on npm as [`dou-parser`](packages/parser/README.md), a library and CLI that turns any DOU listing or vacancy page into JSON:
+
+```bash
+npx dou-parser list https://deftech.dou.ua/jobs > jobs.json
+npx dou-parser job https://deftech.dou.ua/jobs/companies/wild-hornets-company/vacancies/381824/
+```
+
 ## Features
 
 - Finds every vacancy on the board, not just the first page
@@ -25,28 +32,35 @@ A fast, searchable list of every vacancy on the [DOU DefTech job board](https://
 
 ## How it works
 
-1. **Scrape** (`npm run parse`): [`src/parse.js`](src/parse.js) opens the job board and keeps loading more vacancies until there are none left, the same as clicking "More vacancies" by hand. It removes duplicates and saves everything to `jobs.json`.
-2. **Build** (`npm run build`): [`src/build.js`](src/build.js) recreates the `dist/` folder with:
-   - `index.html`: the search page, copied from [`src/ui.html`](src/ui.html)
-   - `jobs.json`: the scraped jobs, ranked by [`cv_tags.json`](cv_tags.json) if it exists
-   - `stack_filters.json`: copied from [`stack_filters.json`](stack_filters.json) if it exists
+The repo is an npm workspaces monorepo with two packages:
 
-   The build stops with an error if `jobs.json` is missing, so run the scrape first.
-3. **Publish**: a [GitHub Actions workflow](.github/workflows/pages.yml) runs both steps and uploads `dist/` to GitHub Pages.
+- [`packages/parser`](packages/parser) is the `dou-parser` npm package. It only parses: it takes a DOU URL and returns JSON.
+- [`packages/web`](packages/web) is the site (private). It owns the list of resources, the CV ranking, the stack filters and the search page, and uses the parser from the repo through the workspace link.
+
+The root scripts forward to the web package:
+
+1. **Scrape** (`npm run parse`): [`packages/web/src/parse.js`](packages/web/src/parse.js) runs the parser on the first listing in [`packages/web/src/resources.js`](packages/web/src/resources.js). The parser opens the job board and keeps loading more vacancies until there are none left, the same as clicking "More vacancies" by hand. It removes duplicates, and the step saves everything to `packages/web/jobs.json`. If any request fails, it exits with an error and leaves the old file alone.
+2. **Build** (`npm run build`): [`packages/web/src/build.js`](packages/web/src/build.js) recreates the `packages/web/dist/` folder with:
+   - `index.html`: the search page, copied from [`packages/web/src/ui.html`](packages/web/src/ui.html)
+   - `jobs.json`: the scraped jobs, ranked by [`packages/web/cv_tags.json`](packages/web/cv_tags.json) if it exists
+   - `stack_filters.json`: copied from [`packages/web/stack_filters.json`](packages/web/stack_filters.json) if it exists
+
+   The build stops with an error if `packages/web/jobs.json` is missing, so run the scrape first.
+3. **Publish**: a [GitHub Actions workflow](.github/workflows/pages.yml) runs the tests and both steps, then uploads `packages/web/dist/` to GitHub Pages.
 
 ## Ranking
 
-`cv_tags.json` is a list of CV skill tags. At build time [`src/rank.js`](src/rank.js) checks each job's title and description for these tags (whole words only, case-insensitive) and adds `score` and `tags` to every job in `dist/jobs.json`. Each matched tag is worth 1 point, and a tag found in the title is worth 2. The page lists the best matches first.
+[`packages/web/cv_tags.json`](packages/web/cv_tags.json) is a list of CV skill tags. At build time [`packages/web/src/rank.js`](packages/web/src/rank.js) checks each job's title and description for these tags (whole words only, case-insensitive) and adds `score` and `tags` to every job in `packages/web/dist/jobs.json`. Each matched tag is worth 1 point, and a tag found in the title is worth 2. The page lists the best matches first.
 
 ```bash
-npm run rank       # print the top 20 jobs from jobs.json (npm run rank -- 50 for more)
+npm run rank       # print the top 20 jobs from packages/web/jobs.json (npm run rank -- 50 for more)
 ```
 
 If `cv_tags.json` is missing, the build still runs and the jobs are left unranked.
 
 ## Stack filter
 
-[`stack_filters.json`](stack_filters.json) defines the Stack row on the page. Each stack is a language or framework with its own keywords and a list of libraries:
+[`packages/web/stack_filters.json`](packages/web/stack_filters.json) defines the Stack row on the page. Each stack is a language or framework with its own keywords and a list of libraries:
 
 ```json
 [
@@ -71,7 +85,7 @@ If `stack_filters.json` is missing, the build prints a warning and the Stack row
 
 ## Requirements
 
-- [Node.js](https://nodejs.org/) 20 or newer (22 recommended)
+- [Node.js](https://nodejs.org/) 22 or newer
 - npm (comes with Node.js)
 
 ## Getting started
@@ -81,17 +95,24 @@ git clone https://github.com/gebeto/dou-parser.git
 cd dou-parser
 npm install
 
-npm run parse    # scrape all vacancies into jobs.json
-npm run build    # build the site into dist/
+npm test         # run the parser and web tests (offline)
+npm run parse    # scrape all vacancies into packages/web/jobs.json
+npm run build    # build the site into packages/web/dist/
 npm run serve    # preview at http://localhost:3000
 npm run rank     # optional: print the best CV matches in the terminal
 ```
 
 While it scrapes, the progress looks like `loaded 120 / 450`. It finishes with `saved N jobs to jobs.json`.
 
+To use the parser from this checkout without the site, run its CLI (see the [parser README](packages/parser/README.md) for the API):
+
+```bash
+npx dou-parser list "https://jobs.dou.ua/vacancies/?search=react" --quiet > react.json
+```
+
 ## Output format
 
-`jobs.json` is a list of vacancies. Each vacancy has these fields:
+`packages/web/jobs.json` is a list of vacancies. Each vacancy has these fields:
 
 | Field         | Description                                 |
 | ------------- | ------------------------------------------- |
@@ -115,7 +136,7 @@ Example:
 }
 ```
 
-In `dist/jobs.json`, when `cv_tags.json` is present, each vacancy also has:
+In `packages/web/dist/jobs.json`, when `cv_tags.json` is present, each vacancy also has:
 
 | Field   | Description                                         |
 | ------- | --------------------------------------------------- |
@@ -126,17 +147,29 @@ In `dist/jobs.json`, when `cv_tags.json` is present, each vacancy also has:
 
 ```
 .
-├── src/
-│   ├── parse.js                # scraper: deftech.dou.ua → jobs.json
-│   ├── rank.js                 # CV tag ranking (used by build, and npm run rank)
-│   ├── build.js                # builds dist/ from ui.html, jobs.json and the configs
-│   └── ui.html                 # the search page (one HTML file, no build step)
-├── cv_tags.json                # CV skill tags for ranking
-├── stack_filters.json          # stacks and libraries for the Stack filter
-├── openspec/specs/             # specs describing how each part behaves
-├── .github/workflows/pages.yml # daily scrape + deploy to GitHub Pages
-├── jobs.json                   # generated by npm run parse (git-ignored)
-└── dist/                       # generated by npm run build (git-ignored)
+├── package.json                  # workspaces root; parse/build/rank/serve forward to packages/web
+├── packages/
+│   ├── parser/                   # dou-parser on npm
+│   │   ├── src/                  # list.js (listings), job.js (vacancy pages), http.js, text.js
+│   │   ├── bin/cli.js            # the dou-parser command
+│   │   ├── index.d.ts            # TypeScript types
+│   │   └── test/                 # node:test tests with saved HTML fixtures
+│   └── web/                      # the site (private)
+│       ├── src/
+│       │   ├── resources.js      # listings to scrape (the first one is used)
+│       │   ├── parse.js          # parser → jobs.json
+│       │   ├── rank.js           # CV tag ranking (used by build, and npm run rank)
+│       │   ├── build.js          # builds dist/ from ui.html, jobs.json and the configs
+│       │   └── ui.html           # the search page (one HTML file, no build step)
+│       ├── test/                 # ranking tests
+│       ├── cv_tags.json          # CV skill tags for ranking
+│       ├── stack_filters.json    # stacks and libraries for the Stack filter
+│       ├── jobs.json             # generated by npm run parse (git-ignored)
+│       └── dist/                 # generated by npm run build (git-ignored)
+├── openspec/specs/               # specs describing how each part behaves
+└── .github/workflows/
+    ├── pages.yml                 # daily scrape + deploy to GitHub Pages
+    └── publish.yml               # publishes dou-parser to npm on a parser-v* tag
 ```
 
 ## Automatic updates
@@ -148,6 +181,19 @@ The workflow runs:
 - by hand, from the **Actions** tab ("Run workflow")
 
 To run it in your own fork, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+
+## Releasing the parser
+
+[`publish.yml`](.github/workflows/publish.yml) publishes `dou-parser` to npm when a `parser-v<version>` tag is pushed. It checks that the tag matches the version in `packages/parser/package.json`, runs the parser tests, and publishes through npm trusted publishing (with provenance, no npm token):
+
+```bash
+npm version patch -w dou-parser --no-git-tag-version   # or minor / major
+git commit -am "dou-parser 0.1.1"
+git tag parser-v0.1.1
+git push && git push --tags
+```
+
+Pushing a tag doesn't redeploy the site.
 
 ## Limitations
 

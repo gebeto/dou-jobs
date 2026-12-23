@@ -1,19 +1,19 @@
 {
-  "name": "dou-parser",
-  "version": "1.0.0",
-  "description": "",
+  "name": "dou-jobs",
+  "private": true,
   "license": "MIT",
-  "author": "",
-  "type": "commonjs",
-  "main": "index.js",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "parse": "node src/parse.js",
-    "rank": "node src/rank.js",
-    "build": "node src/build.js",
-    "serve": "npx serve dist"
+    "test": "npm test --workspaces --if-present",
+    "parse": "npm run parse -w @dou-jobs/web",
+    "rank": "npm run rank -w @dou-jobs/web --",
+    "build": "npm run build -w @dou-jobs/web",
+    "serve": "npm run serve -w @dou-jobs/web"
   },
-  "dependencies": {
-    "cheerio": "^1.2.0"
+  "engines": {
+    "node": ">=22"
   }
 }

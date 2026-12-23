@@ -1,0 +1,14 @@
+{
+  "name": "@dou-jobs/web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "parse": "node src/parse.js",
+    "rank": "node src/rank.js",
+    "build": "node src/build.js",
+    "serve": "npx serve dist"
+  }
+}
