@@ -3,3 +3,5 @@ node_modules
 dist
 jobs-*.json
 jobs.json
+.agents
+.claude
