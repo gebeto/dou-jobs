@@ -1,4 +1,4 @@
-# dou-parser
+# @dou-jobs/parser
 
 Parse [DOU](https://jobs.dou.ua/) vacancy listings and vacancy pages into plain JSON, from the terminal or from Node.js.
 
@@ -11,22 +11,24 @@ Requires Node.js 22 or newer.
 ## Install
 
 ```bash
-npm install dou-parser        # as a library
-npm install -g dou-parser     # as a command
-npx dou-parser --help         # or run it without installing
+npm install @dou-jobs/parser        # as a library
+npm install -g @dou-jobs/parser     # as a command: gives you `dou-jobs`
+npx @dou-jobs/parser --help         # or run it without installing
 ```
+
+The package and the command have different names: the package is `@dou-jobs/parser`, the command it installs is `dou-jobs`. So `npx dou-jobs` does not work, because npx would look for a package called `dou-jobs`. Use `npx @dou-jobs/parser ...`, or the explicit form `npx -p @dou-jobs/parser dou-jobs ...`.
 
 ## CLI
 
 ```bash
 # every vacancy on the DefTech board
-dou-parser list https://deftech.dou.ua/jobs/ > jobs.json
+dou-jobs list https://deftech.dou.ua/jobs/ > jobs.json
 
 # a jobs.dou.ua search (quote the URL in your shell)
-dou-parser list "https://jobs.dou.ua/vacancies/?search=react&descr=1" | jq length
+dou-jobs list "https://jobs.dou.ua/vacancies/?search=react&descr=1" | jq length
 
 # one vacancy, with its full description
-dou-parser job https://deftech.dou.ua/jobs/companies/wild-hornets-company/vacancies/381824/
+dou-jobs job https://deftech.dou.ua/jobs/companies/wild-hornets-company/vacancies/381824/
 ```
 
 - The result is printed to **stdout** as pretty-printed JSON, so you can redirect it or pipe it into `jq`.
@@ -40,7 +42,7 @@ Exit codes: `0` success, `1` parsing failed (unsupported URL, HTTP error, page c
 The package is ESM only and ships TypeScript types.
 
 ```js
-import { parseList, parseJob } from "dou-parser";
+import { parseList, parseJob } from "@dou-jobs/parser";
 
 const jobs = await parseList("https://deftech.dou.ua/jobs", {
   onProgress: ({ count, total }) => console.error(`loaded ${count} / ${total}`),
@@ -132,4 +134,4 @@ Example:
 
 ## License
 
-[MIT](LICENSE). Source and issues: [github.com/gebeto/dou-parser](https://github.com/gebeto/dou-parser).
+[MIT](LICENSE). Source and issues: [github.com/gebeto/dou-jobs](https://github.com/gebeto/dou-jobs).

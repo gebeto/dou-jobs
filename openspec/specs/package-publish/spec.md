@@ -2,37 +2,45 @@
 
 ## Purpose
 
-Releases the parser to npm as the public `dou-parser` package from CI, so each published version is traceable to a tagged commit and needs no long-lived npm token.
+Releases the parser to npm as the public `@dou-jobs/parser` package from CI, so each published version is traceable to a tagged commit and needs no long-lived npm token.
 
 ## Requirements
 
 ### Requirement: Public package contents
-The parser SHALL be published as the unscoped public package `dou-parser`. It SHALL be an ES module package exposing `parseList` and `parseJob` from its main entry, with TypeScript type definitions for both and for the job records, and the `dou-parser` executable. The tarball SHALL contain only the runtime source, CLI, type definitions, README and LICENSE.
+The parser SHALL be published as the scoped public package `@dou-jobs/parser`, with public access. It SHALL be an ES module package exposing `parseList` and `parseJob` from its main entry, with TypeScript type definitions for both and for the job records, and the `dou-jobs` executable. The tarball SHALL contain only the runtime source, CLI, type definitions, README and LICENSE.
 
 #### Scenario: Import from an ES module
-- **WHEN** a project runs `import { parseList, parseJob } from "dou-parser"`
+- **WHEN** a project runs `import { parseList, parseJob } from "@dou-jobs/parser"`
 - **THEN** both are functions, and TypeScript users see their parameter and return types
 
 #### Scenario: Tarball contents
 - **WHEN** `npm pack --dry-run -w packages/parser` is run
 - **THEN** the listed files include no tests, test fixtures or web package files
 
+#### Scenario: Public scoped package
+- **WHEN** a release run publishes a version
+- **THEN** the version is publicly installable with `npm install @dou-jobs/parser` without npm authentication
+
 ### Requirement: Release trigger
-The publish workflow SHALL run only when a tag matching `parser-v*` is pushed. Pushes to branches and other tags SHALL NOT publish.
+The publish workflow SHALL run only when a tag matching `@dou-jobs/parser@*` is pushed. Pushes to branches and other tags SHALL NOT publish.
 
 #### Scenario: Tagged release
-- **WHEN** the tag `parser-v1.2.0` is pushed
+- **WHEN** the tag `@dou-jobs/parser@1.2.0` is pushed
 - **THEN** the publish workflow starts
 
 #### Scenario: Ordinary push
 - **WHEN** a commit is pushed to `main` without a tag
 - **THEN** nothing is published to npm
 
+#### Scenario: Old tag format
+- **WHEN** the tag `parser-v1.2.0` is pushed
+- **THEN** the publish workflow does not start and nothing is published
+
 ### Requirement: Tag matches package version
-Before publishing, the workflow SHALL check that the version in the tag (after `parser-v`) equals the `version` in the parser's `package.json`, and fail without publishing when they differ.
+Before publishing, the workflow SHALL check that the version in the tag (after `@dou-jobs/parser@`) equals the `version` in the parser's `package.json`, and fail without publishing when they differ.
 
 #### Scenario: Version mismatch
-- **WHEN** the tag is `parser-v1.3.0` and the package version is `1.2.0`
+- **WHEN** the tag is `@dou-jobs/parser@1.3.0` and the package version is `1.2.0`
 - **THEN** the workflow fails and nothing is published
 
 ### Requirement: Tests gate the release

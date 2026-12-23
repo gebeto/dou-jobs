@@ -2,7 +2,7 @@ name: Publish parser to npm
 
 on:
   push:
-    tags: ["parser-v*"]
+    tags: ["@dou-jobs/parser@*"]
 
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
       - run: npm ci
       - name: Check that the tag matches the package version
         run: |
-          tag="${GITHUB_REF_NAME#parser-v}"; pkg="$(node -p 'require("./packages/parser/package.json").version')"; if [ "$tag" != "$pkg" ]; then echo "::error::tag $GITHUB_REF_NAME does not match dou-parser version $pkg"; exit 1; fi
-      - run: npm test -w dou-parser
+          tag="${GITHUB_REF_NAME#@dou-jobs/parser@}"; pkg="$(node -p 'require("./packages/parser/package.json").version')"; if [ "$tag" != "$pkg" ]; then echo "::error::tag $GITHUB_REF_NAME does not match @dou-jobs/parser version $pkg"; exit 1; fi
+      - run: npm test -w @dou-jobs/parser
       # Authenticates through GitHub OIDC (trusted publishing) and attaches provenance; no token.
-      - run: npm publish -w dou-parser --access public
+      - run: npm publish -w @dou-jobs/parser --access public

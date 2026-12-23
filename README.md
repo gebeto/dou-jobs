@@ -1,18 +1,18 @@
 # DOU DefTech Jobs
 
-[![Deploy to GitHub Pages](https://github.com/gebeto/dou-parser/actions/workflows/pages.yml/badge.svg)](https://github.com/gebeto/dou-parser/actions/workflows/pages.yml)
+[![Deploy to GitHub Pages](https://github.com/gebeto/dou-jobs/actions/workflows/pages.yml/badge.svg)](https://github.com/gebeto/dou-jobs/actions/workflows/pages.yml)
 
 A fast, searchable list of every vacancy on the [DOU DefTech job board](https://deftech.dou.ua/jobs/), updated every day.
 
 **Why?** The DefTech board shows only a few vacancies at a time, so you keep clicking "Більше вакансій" (More vacancies), and you can't search across all of them. This project collects every vacancy into one JSON file and puts it on a simple page where you can search everything instantly.
 
-👉 **Live site:** https://gebeto.github.io/dou-parser/
+👉 **Live site:** https://gebeto.github.io/dou-jobs/
 
-The scraper is also published on npm as [`dou-parser`](packages/parser/README.md), a library and CLI that turns any DOU listing or vacancy page into JSON:
+The scraper is also published on npm as [`@dou-jobs/parser`](packages/parser/README.md), a library and the `dou-jobs` CLI that turns any DOU listing or vacancy page into JSON:
 
 ```bash
-npx dou-parser list https://deftech.dou.ua/jobs > jobs.json
-npx dou-parser job https://deftech.dou.ua/jobs/companies/wild-hornets-company/vacancies/381824/
+npx @dou-jobs/parser list https://deftech.dou.ua/jobs > jobs.json
+npx @dou-jobs/parser job https://deftech.dou.ua/jobs/companies/wild-hornets-company/vacancies/381824/
 ```
 
 ## Features
@@ -26,7 +26,7 @@ npx dou-parser job https://deftech.dou.ua/jobs/companies/wild-hornets-company/va
 - CV match: each job shows a `▲ score` badge and the CV tags it matched, best matches first (see [Ranking](#ranking))
 - Summary stats (jobs, companies, cities, remote, last update) and a top-hiring-companies panel; click a company to search for it
 - Keyboard: `/` focuses search, `Esc` clears it
-- Links you can share keep the search, city and stack: https://gebeto.github.io/dou-parser/#q=react%20kyiv&loc=Київ&stack=python
+- Links you can share keep the search, city and stack: https://gebeto.github.io/dou-jobs/#q=react%20kyiv&loc=Київ&stack=python
 - Dark mode follows your system setting
 - Refreshes itself every day through GitHub Actions
 
@@ -34,7 +34,7 @@ npx dou-parser job https://deftech.dou.ua/jobs/companies/wild-hornets-company/va
 
 The repo is an npm workspaces monorepo with two packages:
 
-- [`packages/parser`](packages/parser) is the `dou-parser` npm package. It only parses: it takes a DOU URL and returns JSON.
+- [`packages/parser`](packages/parser) is the `@dou-jobs/parser` npm package, which installs the `dou-jobs` command. It only parses: it takes a DOU URL and returns JSON.
 - [`packages/web`](packages/web) is the site (private). It owns the list of resources, the CV ranking, the stack filters and the search page, and uses the parser from the repo through the workspace link.
 
 The root scripts forward to the web package:
@@ -91,8 +91,8 @@ If `stack_filters.json` is missing, the build prints a warning and the Stack row
 ## Getting started
 
 ```bash
-git clone https://github.com/gebeto/dou-parser.git
-cd dou-parser
+git clone https://github.com/gebeto/dou-jobs.git
+cd dou-jobs
 npm install
 
 npm test         # run the parser and web tests (offline)
@@ -107,7 +107,7 @@ While it scrapes, the progress looks like `loaded 120 / 450`. It finishes with `
 To use the parser from this checkout without the site, run its CLI (see the [parser README](packages/parser/README.md) for the API):
 
 ```bash
-npx dou-parser list "https://jobs.dou.ua/vacancies/?search=react" --quiet > react.json
+npx @dou-jobs/parser list "https://jobs.dou.ua/vacancies/?search=react" --quiet > react.json
 ```
 
 ## Output format
@@ -149,9 +149,9 @@ In `packages/web/dist/jobs.json`, when `cv_tags.json` is present, each vacancy a
 .
 ├── package.json                  # workspaces root; parse/build/rank/serve forward to packages/web
 ├── packages/
-│   ├── parser/                   # dou-parser on npm
+│   ├── parser/                   # @dou-jobs/parser on npm
 │   │   ├── src/                  # list.js (listings), job.js (vacancy pages), http.js, text.js
-│   │   ├── bin/cli.js            # the dou-parser command
+│   │   ├── bin/cli.js            # the dou-jobs command
 │   │   ├── index.d.ts            # TypeScript types
 │   │   └── test/                 # node:test tests with saved HTML fixtures
 │   └── web/                      # the site (private)
@@ -169,7 +169,7 @@ In `packages/web/dist/jobs.json`, when `cv_tags.json` is present, each vacancy a
 ├── openspec/specs/               # specs describing how each part behaves
 └── .github/workflows/
     ├── pages.yml                 # daily scrape + deploy to GitHub Pages
-    └── publish.yml               # publishes dou-parser to npm on a parser-v* tag
+    └── publish.yml               # publishes @dou-jobs/parser to npm on an @dou-jobs/parser@* tag
 ```
 
 ## Automatic updates
@@ -184,14 +184,16 @@ To run it in your own fork, go to **Settings → Pages** and set **Source** to *
 
 ## Releasing the parser
 
-[`publish.yml`](.github/workflows/publish.yml) publishes `dou-parser` to npm when a `parser-v<version>` tag is pushed. It checks that the tag matches the version in `packages/parser/package.json`, runs the parser tests, and publishes through npm trusted publishing (with provenance, no npm token):
+[`publish.yml`](.github/workflows/publish.yml) publishes `@dou-jobs/parser` to npm when an `@dou-jobs/parser@<version>` tag is pushed. It checks that the tag matches the version in `packages/parser/package.json`, runs the parser tests, and publishes through npm trusted publishing (with provenance, no npm token):
 
 ```bash
-npm version patch -w dou-parser --no-git-tag-version   # or minor / major
-git commit -am "dou-parser 0.1.1"
-git tag parser-v0.1.1
+npm version patch -w @dou-jobs/parser --no-git-tag-version   # or minor / major
+git commit -am "@dou-jobs/parser 0.1.1"
+git tag "@dou-jobs/parser@0.1.1"   # quoted, so every shell keeps the @ and /
 git push && git push --tags
 ```
+
+The trusted publisher for `@dou-jobs/parser` on npm must name the repository `gebeto/dou-jobs` and the workflow `publish.yml`, otherwise the publish fails with an OIDC error.
 
 Pushing a tag doesn't redeploy the site.
 
@@ -207,4 +209,4 @@ Pushing a tag doesn't redeploy the site.
 
 ## Contact
 
-Made by [@gebeto](https://github.com/gebeto). Found a bug or have an idea? [Open an issue](https://github.com/gebeto/dou-parser/issues).
+Made by [@gebeto](https://github.com/gebeto). Found a bug or have an idea? [Open an issue](https://github.com/gebeto/dou-jobs/issues).

@@ -75,8 +75,8 @@ test("--help and -h print usage on stdout and exit 0", () => {
     const { code, stdout, stderr } = cli([flag], "none");
     assert.equal(code, 0);
     assert.equal(stderr, "");
-    assert.match(stdout, /dou-parser list <listing-url>/);
-    assert.match(stdout, /dou-parser job <vacancy-url>/);
+    assert.match(stdout, /dou-jobs list <listing-url>/);
+    assert.match(stdout, /dou-jobs job <vacancy-url>/);
   }
 });
 
@@ -99,6 +99,6 @@ for (const [name, args] of [
     const { code, stdout, stderr } = cli(args, "none");
     assert.equal(code, 2);
     assert.equal(stdout, "");
-    assert.match(stderr, /Usage:\n {2}dou-parser list/);
+    assert.match(stderr, /Usage:\n {2}dou-jobs list/);
   });
 }

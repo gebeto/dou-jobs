@@ -6,11 +6,11 @@
   "author": "gebeto",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gebeto/dou-parser.git",
+    "url": "git+https://github.com/gebeto/dou-jobs.git",
     "directory": "packages/parser"
   },
-  "homepage": "https://github.com/gebeto/dou-parser/tree/main/packages/parser#readme",
-  "bugs": "https://github.com/gebeto/dou-parser/issues",
+  "homepage": "https://github.com/gebeto/dou-jobs/tree/main/packages/parser#readme",
+  "bugs": "https://github.com/gebeto/dou-jobs/issues",
   "keywords": [
     "dou",
     "jobs",

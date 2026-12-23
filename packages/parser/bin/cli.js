@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { parseList, parseJob } from "../src/index.js";
 
 const USAGE = `Usage:
-  dou-parser list <listing-url>   Print every vacancy of a DOU listing as a JSON array
-  dou-parser job <vacancy-url>    Print one vacancy as a JSON object
+  dou-jobs list <listing-url>     Print every vacancy of a DOU listing as a JSON array
+  dou-jobs job <vacancy-url>      Print one vacancy as a JSON object
 
 Listings: https://deftech.dou.ua/jobs, https://jobs.dou.ua/vacancies/?search=...
 Vacancies: https://jobs.dou.ua/companies/<company>/vacancies/<id>/

@@ -1,5 +1,5 @@
 // Compile-only check of index.d.ts: `tsc -p test/tsconfig.json`.
-import { parseList, parseJob, type Job, type JobDetail, type ParseListOptions } from "dou-parser";
+import { parseList, parseJob, type Job, type JobDetail, type ParseListOptions } from "@dou-jobs/parser";
 
 const options: ParseListOptions = {
   delayMs: 0,
