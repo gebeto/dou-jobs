@@ -1,6 +1,6 @@
 {
   "name": "@dou-jobs/parser",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Parse DOU (jobs.dou.ua, deftech.dou.ua) vacancy listings and vacancy pages into JSON",
   "license": "MIT",
   "author": "gebeto",
